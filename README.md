@@ -1,8 +1,26 @@
-# React + Vite
+# SeriesHub — קטלוג סדרות ב־React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+דף קטלוג של אתר SeriesHub: כרטיס לכל סדרה, שמירת סדרות, רשימת פרקים שנפתחת, וכפתורי סינון ומיון. נבנה עם React ו־Vite.
 
-Currently, two official plugins are available:
+## הרצה
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```
+npm install
+npm run dev
+```
+
+ואז פותחים בדפדפן את `http://localhost:5173`.
+
+## שאלות
+
+### 1. למה בתקלה #3 המסך לא השתנה, למרות ש־`votes` גדל?
+
+`votes` היה משתנה רגיל בתוך הפונקציה. שינוי שלו לא מודיע ל־React שמשהו השתנה, ולכן הרכיב לא מצויר מחדש. וגם אם היה מצויר מחדש, הפונקציה הייתה רצה מההתחלה ו־`votes` היה שוב 0. `useState` שומר את הערך אצל React בין רינדור לרינדור, והקריאה ל־`setVotes` גורמת לרכיב להתרנדר מחדש עם הערך החדש.
+
+### 2. איזה `key` בחרתי ב־`SeriesList`, ולמה לא index?
+
+בחרתי ב־`id` של הסדרה, כי הוא ייחודי ולא משתנה. המיקום במערך (index) משתנה כשמסננים או ממיינים: אותה סדרה מקבלת מספר אחר, וסדרה אחרת מקבלת את המספר שלה. אז React עלול לחשוב שזה אותו כרטיס, ולהשאיר state (למשל “שמורה” או רשימת פרקים פתוחה) על הסדרה הלא נכונה.
+
+### 3. למה מיינתי עותק ב־C3?
+
+`sort` משנה את המערך שעליו היא נקראת. אם הייתי ממיין את `series` עצמו, הנתונים המקוריים היו נשארים ממוינים גם אחרי שמכבים את הכפתור, ולא היה אפשר לחזור לסדר המקורי. כל מקום אחר שמשתמש ב־`series` היה מקבל את הסדר החדש בלי לדעת. לכן ממיינים עותק: `[...filtered].sort(...)`.
