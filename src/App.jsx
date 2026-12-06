@@ -6,6 +6,13 @@ import { platform, series } from "./data/series.js";
 function App() {
   const [onlyRunning, setOnlyRunning] = useState(false);
   const [sortByYear, setSortByYear] = useState(false);
+  // Saved series live here (not in SeriesCard), so they survive cards being hidden by the filter
+  const [savedIds, setSavedIds] = useState([]);
+
+  const toggleSave = id =>
+    setSavedIds(
+      savedIds.includes(id) ? savedIds.filter(savedId => savedId !== id) : [...savedIds, id]
+    );
 
   // The visible list is computed from the button state on every render (not stored in state)
   const filtered = onlyRunning ? series.filter(show => !show.ended) : series;
@@ -15,7 +22,7 @@ function App() {
 
   return (
     <>
-      <Header platform={platform} count={series.length} />
+      <Header platform={platform} count={series.length} savedCount={savedIds.length} />
       <main className="page">
         <div className="toolbar">
           <button
@@ -32,7 +39,7 @@ function App() {
           </button>
         </div>
         <h2 className="page__title">הסדרות ({visible.length})</h2>
-        <SeriesList series={visible} />
+        <SeriesList series={visible} savedIds={savedIds} onToggleSave={toggleSave} />
       </main>
     </>
   );
